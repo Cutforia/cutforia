@@ -1,0 +1,118 @@
+/* Cutforia – Computer-Prototyp (Website)
+   Wird nur von computer.html geladen, zusätzlich zu styles.css.
+   Menü oben statt Leiste unten, Inhalte breiter und in Spalten. Gleicher Code und gleiche Daten wie der Handy-Prototyp. */
+
+:root{--gut:max(40px,calc((100% - 1180px)/2))}
+body{display:block}
+#app{max-width:none;max-height:none;height:100%;border:0;border-radius:0;box-shadow:none}
+header,.tabbar{display:none}
+.dbar{--gut:max(40px,calc((100% - 1180px)/2));display:block;flex:none;background:var(--card);border-bottom:1px solid var(--line);position:relative;z-index:6}
+.dbar-in{display:flex;align-items:center;gap:28px;height:68px;padding:0 var(--gut)}
+.dbar .logo{font-size:22px;letter-spacing:2.5px;gap:6px}
+.dnav{display:flex;gap:4px;flex:1;justify-content:center}
+.dlink{position:relative;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;font-weight:600;font-size:14.5px;color:var(--mute)}
+.dlink:hover{color:var(--ink);background:var(--soft)}
+.dlink.on{color:var(--ink)}
+.dnav .dlink.on::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;border-radius:2px;background:var(--rose)}
+.dcnt{min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--rose);color:#fff;font-size:11px;line-height:19px;text-align:center}
+.dright{display:flex;align-items:center;gap:10px}
+.dlink.dscan{background:var(--rose);color:#fff;padding:10px 18px}
+.dlink.dscan:hover,.dlink.dscan.on{background:var(--rose-deep);color:#fff}
+.dbar .langbtn{display:inline-flex;align-items:center;gap:5px;padding:8px 11px 8px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+.dbar .langbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+main{padding:28px var(--gut) 64px}
+.back{padding:20px var(--gut) 0}
+h1{font-size:44px}
+.sech{font-size:34px}
+/* Lesbare Breite für Formulare, Profil und Texte */
+#view:is([data-v="profile"],[data-v="checkout"],[data-v="result"],[data-v="legal"],[data-v="help"],[data-v="ship"],[data-v="addr"],[data-v="done"],[data-v="mail"],[data-v="track"]){--gut:max(40px,calc((100% - 760px)/2))}
+/* Startseite */
+.vp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:56px;row-gap:16px;padding:48px;margin:8px 0 40px;align-items:start;border-radius:32px}
+.vp>*{grid-column:1}
+.vpimg{display:block;grid-column:2;grid-row:1/span 12;align-self:stretch}
+.vpimg img{display:block;width:100%;height:100%;min-height:440px;object-fit:cover;object-position:center;border-radius:22px;background:#C9C6C1}
+.vph{font-size:64px;line-height:1}
+.vps{font-size:17px;max-width:44ch}
+.vp .cta{max-width:360px}
+.vsteps{max-width:520px}
+.search{max-width:520px}
+.chips.crow{flex-wrap:wrap;overflow:visible;margin:0;padding-left:0;padding-right:0;cursor:auto}
+.grid2{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.shopgrid .mini2 .art,.mini2 .art{height:340px}
+.mini2{padding:10px 10px 14px;transition:box-shadow .2s,transform .2s}
+.mini2:hover{box-shadow:0 14px 30px -18px rgba(58,48,44,.45);transform:translateY(-2px)}
+.shopgrid .mini2 b{font-size:20px}
+.car{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.slide .art,.slide .art:has(>img.pant){height:420px}
+.hint{display:none}
+.voices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.voices>:not(.voice){grid-column:1/-1}
+/* Der Prototyp zeigt drei Hosen: drei Spalten statt vier, damit keine Lücke bleibt */
+.grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
+.voice{padding:22px 24px}.voice blockquote{font-size:21px}
+.catinfo{font-size:14px}
+/* Produktseite: Bild links (bleibt stehen), Angaben rechts */
+#view[data-v="detail"] main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:56px;align-content:start}
+#view[data-v="detail"] main>*{grid-column:2}
+#view[data-v="detail"] main>.hero{grid-column:1;grid-row:1/span 40;position:sticky;top:0;align-self:start;margin:0}
+#view[data-v="detail"] main>.row:has(>h1){order:-2;margin-bottom:6px}
+#view[data-v="detail"] main>.row h1{font-size:46px}
+#view[data-v="detail"] main>.usp{order:-1}
+.hero{height:600px}
+.hero:has(>.tt){height:min(calc(100vh - 230px),760px);min-height:520px}
+.buybar{padding:12px var(--gut)}
+.buybar .cta{flex:none;width:340px;margin-left:auto}
+/* Warenkorb: Hosen links, Summe rechts */
+.cartw{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:40px;align-items:start}
+.cartr{position:sticky;top:0}
+.ci .itop{width:100%}
+/* Scan: Inhalte mittig, Kamera im ganzen Fenster */
+.sc2{padding:56px max(24px,calc((100% - 560px)/2)) 32px}
+.scst{max-height:44vh}
+.scl-msg{left:50%;right:auto;width:min(680px,calc(100% - 40px));transform:translateX(-50%);font-size:38px}
+.scl-res{left:50%;right:auto;width:min(440px,calc(100% - 40px));transform:translateX(-50%);bottom:28px}
+/* Hinweise und Fenster */
+.toast{left:50%;right:auto;width:min(440px,calc(100% - 36px));transform:translateX(-50%);bottom:28px}
+#view:has(.buybar) .toast{bottom:100px}
+.totop{bottom:28px!important;right:28px}
+#asklen,#langsheet{align-items:center}
+.asksheet{border-radius:22px;padding:24px 22px}
+/* Startanimation über die ganze Breite */
+.scis{animation-name:travelD}
+.half.top img{width:300px}
+@keyframes travelD{to{transform:translateX(calc(100vw + 10px))}}
+
+/* Schmales Fenster (unter 1000 px): Website bleibt, Spalten werden untereinander gestapelt */
+@media (max-width:999px){
+  :root,.dbar{--gut:24px}
+  #view:is([data-v="profile"],[data-v="checkout"],[data-v="result"],[data-v="legal"],[data-v="help"],[data-v="ship"],[data-v="addr"],[data-v="done"],[data-v="mail"],[data-v="track"]){--gut:max(24px,calc((100% - 680px)/2))}
+  .dbar-in{gap:12px;height:62px}
+  .dbar .logo{font-size:18px;letter-spacing:1.5px}
+  .dnav{gap:0}
+  .dlink{padding:8px 10px;font-size:13.5px}
+  .dlink.dscan{padding:8px 14px}
+  h1{font-size:36px}
+  .sech{font-size:28px}
+  .vp{display:block;padding:32px}
+  .vph{font-size:48px}
+  .vpimg{margin-top:24px}
+  .vpimg img{height:360px;min-height:0}
+  .grid2{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .shopgrid .mini2 .art,.mini2 .art{height:260px}
+  .car{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .voices{grid-template-columns:1fr}
+  #view[data-v="detail"] main{display:block}
+  #view[data-v="detail"] main>.hero{position:relative;margin:0 0 16px}
+  .hero,.hero:has(>.tt){height:560px;min-height:0}
+  .cartw{display:block}
+  .cartr{position:static;margin-top:16px}
+  .buybar .cta{width:280px}
+}
+@media (max-width:759px){
+  .dnav .dlink{padding:8px 7px;font-size:13px}
+  .shopgrid .mini2 .art,.mini2 .art{height:210px}
+}
+
+/* Datenschutz-Fenster in der Mitte statt unten */
+#pgate{align-items:center;padding:24px}
+.pgsheet{border-radius:22px;padding:28px 28px 24px;width:min(100%,560px)}

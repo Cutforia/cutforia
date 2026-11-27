@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cutforia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/desktop.css" id="deskcss" media="not all">
+<script>
+/* Ein Link für beide: Auf dem Handy öffnet sich die App, auf Computer und Tablet die Website.
+   Erkannt wird ein Handy am Browser (iPhone, Android-Handy) oder an Touch-Bedienung mit kleinem Bildschirm.
+   Zum Testen lässt sich die Ansicht erzwingen: index.html?ansicht=handy oder index.html?ansicht=website */
+(function(){
+  var q = (location.search.match(/[?&]ansicht=(handy|website)/) || [])[1];
+  var phone = q ? q === "handy"
+    : /iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox/i.test(navigator.userAgent)
+      || (matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) < 600);
+  if (!phone){ document.documentElement.classList.add("web"); document.getElementById("deskcss").media = "all"; }
+})();
+</script>
+</head><body>
+
+<div id="app"><div id="view"></div>
+  <div id="splash" onclick="openSplash()" role="button" aria-label="Start: tippen zum Öffnen">
+    <div class="half top"><img src="images/brand/logo-splash.png" alt="Cutforia"></div>
+    <div class="half bot"><p>Hosen, auf deine Länge gekürzt.</p><small>Tippen zum Starten</small></div>
+    <div class="cutline"><div class="slit"></div></div>
+    <div class="scis" aria-hidden="true"><svg viewBox="0 0 120 60">
+      <defs><linearGradient id="rg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#E9C3AF"/><stop offset=".55" stop-color="#B57B64"/><stop offset="1" stop-color="#8A5A48"/></linearGradient></defs>
+      <g class="bl2"><path d="M58 34Q88 36 117 30L60 28Z" fill="url(#rg)"/><path d="M28 41L62 31" stroke="url(#rg)" stroke-width="6" stroke-linecap="round"/><circle cx="18" cy="46" r="10.5" fill="none" stroke="url(#rg)" stroke-width="5"/></g>
+      <g class="bl1"><path d="M58 26Q88 24 117 30L60 32Z" fill="url(#rg)"/><path d="M28 19L62 29" stroke="url(#rg)" stroke-width="6" stroke-linecap="round"/><circle cx="18" cy="14" r="10.5" fill="none" stroke="url(#rg)" stroke-width="5"/></g>
+      <circle cx="62" cy="30" r="3.2" fill="#F6EFE8" stroke="#8A5A48" stroke-width="1.2"/></svg></div>
+  </div>
+</div>
+
+<script src="js/community.js"></script><script src="js/app.js"></script>
+
+</body></html>
