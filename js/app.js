@@ -337,6 +337,7 @@ const I18N_EN = {
 "Einlaufzugabe für *": "Shrinkage allowance for *",
 "Schritt dieses Modells": "Crotch of this style",
 "Länge, Schuhe und Wunschlänge stellst du direkt unter dem Bild ein.": "Set length, shoes and preferred length right below the image.",
+"Mit dem Längen-Scan oder deiner bekannten Hosenlänge berechnen wir die Länge für jedes Modell automatisch. Schuhe und Wunschlänge wählst du direkt unter dem Bild.": "With the length scan or the trouser length you already know, we calculate the length for every style automatically. Choose shoes and preferred length right below the image.",
 "# cm, endet etwa # cm über dem Boden mit Sneaker.": "# cm, ends about # cm above the floor with sneakers.",
 "# cm, endet etwa # cm über dem Boden mit *.": "# cm, ends about # cm above the floor with *.",
 "Sneaker": "Sneakers",
@@ -1262,23 +1263,15 @@ const TT = (() => {
     const fr = eight ? (V.seq || V.f).map(u => [u, ""]) : [[V[0], ""], [V[1], ""], [V[2], ""], [V[1], "mir"]];
     st.n = fr.length; st.lab = eight && !V.seq ? L8 : L4; st.seq = !!(eight && V.seq);
     const imgs = fr.map((f, k) => `<img${f[1] ? ' class="mir"' : ""} src="${f[0]}" alt="${k ? "" : m.n}">`).join("");
-    const y = cutY(len);
-    let ticks = ""; for (let c = 10; c < len; c += 10) ticks += `<i style="top:${(c/len*100).toFixed(2)}%"></i>`;
+    /* Ohne Markierungen im Bild (Schnittlinie, schraffierter Bereich, Lineal): das Bild zeigt nur die Hose */
     return `<div class="tt" aria-label="${m.n}, zum Drehen ziehen"${eight ? ` style="background:${V.bg}"` : ""}>
       <div class="ttw${st.seq ? (V.narrow ? " wsq" : " wv") : eight ? " w8" : ""}" style="${eight ? `aspect-ratio:${V.ar};` : ""}transform:scale(${(h/REF_H).toFixed(3)})">
         ${imgs}
-        <div class="ttcut" style="top:${y}%;height:${Math.max(0, HEM + 1 - y)}%"></div>
-        <div class="ttline" style="top:${y}%"></div>
-        <div class="ttrul" style="top:${CROTCH}%;height:${y - CROTCH}%">${ticks}<b>${len} cm</b></div>
       </div>
       <span class="ttv">Vorne</span><span class="rot">↻ Ziehen zum Drehen</span>${shoeNote}</div>`;
   }
   function setLen(len){
-    const w = document.querySelector(".tt .ttw"); if (!w) return; const y = cutY(len);
-    w.querySelector(".ttcut").style.cssText = `top:${y}%;height:${Math.max(0, HEM + 1 - y)}%`;
-    w.querySelector(".ttline").style.top = y + "%";
-    const r = w.querySelector(".ttrul"); r.style.top = CROTCH + "%"; r.style.height = (y - CROTCH) + "%";
-    let t = ""; for (let c = 10; c < len; c += 10) t += `<i style="top:${(c/len*100).toFixed(2)}%"></i>`; r.innerHTML = t + `<b>${len} cm</b>`;
+    const w = document.querySelector(".tt .ttw"); if (!w) return;
     const h = modelH(len); w.style.transform = `scale(${(h/REF_H).toFixed(3)})`; const lb = document.getElementById("tth"); if (lb) lb.textContent = `Model ca. ${hTxt(h)}`;
   }
   function paint(el){
@@ -1370,7 +1363,6 @@ function detail(){ const m=M[S.i], p=lenParts(m);
   const qchips = (arr, key) => arr.map(x => `<button class="chip ${S[key]===x[0]?"on":""}" title="${x[1]}" aria-label="${x[1]}" onclick="setOpt('${key}','${x[0]}')">${QL[x[0]] || x[1]}</button>`).join("");
   return `<button class="back" onclick="go('shop')">‹ Zurück</button><main><div class="hero" id="hero">${art(m,S.len,true)}<span class="tag">${m.f}</span>${favBtn(S.i)}${MODEL_INFO.height ? `<span class="minfo">Model ${MODEL_INFO.height} · trägt ${MODEL_INFO.wears}</span>` : ""}</div>
   <div class="lenquick"><div class="row lqhead"><span class="lbl"><span class="lqf">Fertige </span>Innenbeinlänge</span>${p?`<span class="badge" id="lb">${S.manual?"angepasst":"berechnet"}</span>`:""}<span class="len"><span id="lv">${S.len}</span> <small>cm</small></span></div>
-    <input class="sl" type="range" min="${LEN_MIN}" max="${LEN_MAX}" value="${S.len}" id="lenSlider" oninput="setLen(+this.value)" aria-label="Fertige Innenbeinlänge in cm">
     <div class="lqrow"><span class="lbl">Schuhe</span><div class="chips">${qchips(SHOES,"shoe")}</div></div>
     <div class="lqrow"><span class="lbl">Länge</span><div class="chips">${qchips(STYLES,"style")}</div></div>
     ${p && p.over ? `<p class="lwarn" role="alert">Deine berechnete Länge wäre ${p.raw} cm. Unsere Hosen gehen bis ${LEN_MAX} cm, wir kürzen also nicht. Wähle flachere Schuhe oder «Knapp über dem Boden», oder <button class="linkbtn inl" onclick="openHelp()">schreib uns</button>, dann suchen wir eine Lösung.</p>` : ""}
@@ -1389,7 +1381,7 @@ function detail(){ const m=M[S.i], p=lenParts(m);
   ${fold("fit", "Passform und Länge", `${fitOnMe(m)}${fitBox(m).replace(/^<div class="box"><h3>So sitzt die Hose<\/h3>/, "").replace(/<\/div>$/, "")}
     <div class="lbl" style="margin-top:14px">So berechnen wir deine Länge</div>
     ${p ? `<div class="calc"><div><span>Deine Körper-Innenbeinlänge (${S.knownFrom && S.bodyManual ? "aus deiner Hosenlänge" : S.bodyManual ? "von Hand" : "Scan"})</span><b>${cmTxt(p.body)}</b></div><div><span>Schuhe</span><b>${sign(p.shoe)}</b></div><div><span>Wunschlänge</span><b>${sign(p.style)}</b></div><div><span>Einlaufzugabe für ${m.f}</span><b>${sign(p.shrink)}</b></div><div><span>Schritt dieses Modells</span><b>${sign(-p.drop)}</b></div></div>`
-        : `<p class="sub" style="font-size:13px">Mit dem Längen-Scan oder deiner bekannten Hosenlänge berechnen wir die Länge für jedes Modell automatisch. Sonst stellst du sie direkt unter dem Bild selbst ein, zusammen mit Schuhen und Wunschlänge.</p>`}
+        : `<p class="sub" style="font-size:13px">Mit dem Längen-Scan oder deiner bekannten Hosenlänge berechnen wir die Länge für jedes Modell automatisch. Schuhe und Wunschlänge wählst du direkt unter dem Bild.</p>`}
     ${p ? knownBox() : ""}`, false)}
   ${fitReviews(m)}
   ${questionsBox(m)}
