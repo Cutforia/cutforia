@@ -362,6 +362,9 @@ const I18N_EN = {
 "Im Profil unter «Alle meine Daten löschen».": "In your profile under «Delete all my data».",
 "Ich akzeptiere die": "I accept the",
 "und bin einverstanden, dass meine Körpermasse wie in der": "and agree that my body measurements are processed as described in the",
+"Ich bin einverstanden, dass meine Körpermasse wie in der": "I agree that my body measurements are processed as described in the",
+"Einwilligung zurückziehen": "Withdraw consent",
+"Einwilligung zurückgezogen. Vor dem nächsten Scan fragen wir wieder.": "Consent withdrawn. We'll ask again before your next scan.",
 "Datenschutzerklärung": "Privacy Policy",
 "beschrieben bearbeitet werden.": ".",
 "schwarz dunkel": "black dark",
@@ -1661,7 +1664,7 @@ const SC_CHK = [["body","Ganzer Körper"],["dist","Abstand und Mitte"],["pose","
 const scEl = id => document.getElementById(id);
 function scStatus(t, warn){ const e = scEl("scStatus"); if (e){ e.textContent = t; e.classList.toggle("warn", !!warn); } }
 
-function scan(){ if (!S.consentNow) return consentCard();   /* Prototyp: Einwilligung vor jedem Scan */
+function scan(){ if (!S.consentNow && !S.consent) return consentCard();   /* Einwilligung einmal vor dem ersten Scan; im Profil zurückziehbar */
   return `<div class="scan sc2" id="scView"><button class="back" style="position:absolute;left:0;top:6px;color:#F6EDE6" onclick="go(S.from||'shop')">‹ Abbrechen</button>
   <h2>Längen-Scan</h2><p>Die App sagt dir, wo du stehen sollst, und misst von selbst, sobald alles passt.</p>
   <div class="scst">
@@ -2368,9 +2371,9 @@ function consentCard(){
       <li><b>Wir speichern nur die Masse.</b> Beinlänge, Körpergrösse und die daraus berechnete Länge, und zwar auf diesem Gerät.</li>
       <li><b>Nur fürs Kürzen.</b> Bei einer Bestellung erhält unser Schneider Modell, Grösse und Länge. Keine Werbung, kein Verkauf deiner Daten.</li>
       <li><b>Jederzeit löschbar.</b> Im Profil unter «Alle meine Daten löschen».</li></ul>
-    <label class="cchk"><input type="checkbox" id="cOk" onchange="document.getElementById('cGo').disabled=!this.checked"> <span>Ich akzeptiere die <button type="button" class="linkbtn inl light" onclick="openDoc('agb')">AGB</button> und bin einverstanden, dass meine Körpermasse wie in der <button type="button" class="linkbtn inl light" onclick="openDoc('dse')">Datenschutzerklärung</button> beschrieben bearbeitet werden.</span></label>
+    <label class="cchk"><input type="checkbox" id="cOk" onchange="document.getElementById('cGo').disabled=!this.checked"> <span>Ich bin einverstanden, dass meine Körpermasse wie in der <button type="button" class="linkbtn inl light" onclick="openDoc('dse')">Datenschutzerklärung</button> beschrieben bearbeitet werden.</span></label>
     <button class="cta rose" id="cGo" disabled onclick="S.consent=new Date().toLocaleDateString('de-CH');S.consentNow=true;render()">Weiter zum Scan</button>
-    <div class="row" style="gap:8px;margin-top:8px;width:100%"><button class="scbtn" style="flex:1" onclick="openDoc('agb')">AGB lesen</button><button class="scbtn" style="flex:1" onclick="openDoc('dse')">Datenschutz lesen</button></div></div>`;
+    <div class="row" style="gap:8px;margin-top:8px;width:100%"><button class="scbtn" style="flex:1" onclick="openDoc('dse')">Datenschutz lesen</button></div></div>`;
 }
 
 
@@ -2511,7 +2514,7 @@ function measuresBox(){
     <div class="kv"><span>Schuhe und Länge</span><b>${pick(SHOES,S.shoe)[1]} · ${pick(STYLES,S.style)[1]}</b></div>
     <button class="cta rose" onclick="go('scan')" style="margin-top:10px">${r ? "Neu scannen" : "Längen-Scan starten"}</button>
     ${SC.log?.length ? `<div class="lbl" style="margin-top:12px">Scan-Verlauf</div>${SC.log.map(x=>`<div class="kv"><span>${x.date} · ${x.height} cm Körpergrösse</span><b>${cmTxt(x.leg-offsetBody())} · ${QL[x.conf]||x.conf}</b></div>`).join("")}` : ""}
-    <p class="sub" style="margin:10px 0 0;font-size:12.5px">Deine Masse nutzen wir nur, um deine Hosen zu kürzen. Sie sind nur auf diesem Gerät gespeichert.${S.consent?` Einwilligung zum Scan am ${S.consent}.`:""} <button class="linkbtn inl" onclick="openDoc('dse')">Mehr dazu</button></p></div>`;
+    <p class="sub" style="margin:10px 0 0;font-size:12.5px">Deine Masse nutzen wir nur, um deine Hosen zu kürzen. Sie sind nur auf diesem Gerät gespeichert.${S.consent?` Einwilligung zum Scan am ${S.consent}.`:""} <button class="linkbtn inl" onclick="openDoc('dse')">Mehr dazu</button>${S.consent?` · <button class="linkbtn inl" onclick="S.consent='';toast('Einwilligung zurückgezogen. Vor dem nächsten Scan fragen wir wieder.');keep(()=>0)">Einwilligung zurückziehen</button>`:""}</p></div>`;
 }
 function wipeBox(){
   return `<div class="box"><h3>Meine Daten</h3>${S.wipeAsk
@@ -2548,28 +2551,10 @@ function deskBar(){
     <nav class="dnav" aria-label="Hauptnavigation">${l("shop","Shop")}${l("favs","Favoriten",S.fav.length)}${l("cart","Warenkorb",S.cart.length?qtyAll():0)}${l("profile","Profil")}</nav>
     <div class="dright">${l("scan","Längen-Scan")}${langBtn()}</div></div></div>`;
 }
-/* ---------- Datenschutz zuerst ----------
-   Solange der Datenschutz nicht akzeptiert ist, liegt ein Fenster über allem und der Rest ist gesperrt (inert: weder Klick noch Tastatur).
-   Die Datenschutzerklärung lässt sich im Fenster aufklappen, die Sprache lässt sich wechseln. Website und App merken sich das getrennt (NOTICE_KEY). */
-function privacyGate(){
-  let g = document.getElementById("pgate");
-  if (S[NOTICE_KEY]){ if (g) g.remove(); $("#view").inert = false; return; }
-  const fresh = !g;
-  if (fresh){ g = document.createElement("div"); g.id = "pgate"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-labelledby", "pgH"); $("#app").appendChild(g); }
-  $("#view").inert = true;
-  const ok = !!S.gateChk;
-  g.innerHTML = `<div class="asksheet pgsheet">
-    <div class="row"><h3 id="pgH">Deine Daten bei Cutforia</h3>${langBtn()}</div>
-    <p class="sub" style="margin:0">${WEB ? "Diese Website" : "Diese App"} speichert deine Angaben nur auf diesem Gerät. Es gibt kein Tracking.</p>
-    <ul class="pglist"><li>Masse, Favoriten und Warenkorb bleiben auf diesem Gerät.</li><li>Das Kamerabild beim Längen-Scan wird nur auf deinem Gerät ausgewertet und nicht gespeichert.</li><li>Wir verkaufen deine Daten nicht und nutzen deine Masse nicht für Werbung.</li></ul>
-    <button class="linkbtn pgtog" aria-expanded="${!!S.gateDoc}" onclick="S.gateDoc=!S.gateDoc;privacyGate()">${S.gateDoc ? "Datenschutzerklärung schliessen" : "Datenschutzerklärung lesen ›"}</button>
-    ${S.gateDoc ? `<div class="box legaltxt pgdoc">${DOCS.dse[1]()}</div>` : ""}
-    <label class="cchk pgchk"><input type="checkbox" id="pgOk" ${ok ? "checked" : ""} onchange="S.gateChk=this.checked;document.getElementById('pgGo').disabled=!this.checked"> <span>Ich akzeptiere die Datenschutzerklärung.</span></label>
-    <button class="cta rose" id="pgGo" ${ok ? "" : "disabled"} onclick="acceptPrivacy()">Akzeptieren und weiter</button></div>`;
-  if (fresh) setTimeout(() => { const c = document.getElementById("pgOk"); if (c) c.focus({preventScroll: true}); }, 50);
-}
-function acceptPrivacy(){ if (!S.gateChk) return; S[NOTICE_KEY] = true; S.gateChk = false; S.gateDoc = false; privacyGate(); persist(); }
-function render(){ uid=0; const v=(S.v==="scan" ? "" : deskBar()) + {shop,detail,scan,result,cart,favs,profile,checkout,done,mail,track,ship,legal,addr,help,comm,groups,group,review}[S.v]() + (["scan","checkout"].includes(S.v) ? "" : tabbar()); $("#view").dataset.v = S.v; $("#view").innerHTML = v + (S.toast?`<div class="toast">${S.toast}</div>`:""); if (V3) V3.mount(); TT.mount(); if (S.v==="scan") scMount(); if (S.v==="result") scMount3d(); topBtn(); privacyGate(); persist(); }
+/* Datenschutz: Kein Fenster beim Start. Eine Datenschutzerklärung muss nicht akzeptiert werden, nur auffindbar sein
+   (Links unten im Shop und im Profil). Eingewilligt wird dort, wo es um Körperdaten geht: einmal vor dem ersten Scan (consentCard),
+   die AGB werden an der Kasse bestätigt. */
+function render(){ uid=0; const v=(S.v==="scan" ? "" : deskBar()) + {shop,detail,scan,result,cart,favs,profile,checkout,done,mail,track,ship,legal,addr,help,comm,groups,group,review}[S.v]() + (["scan","checkout"].includes(S.v) ? "" : tabbar()); $("#view").dataset.v = S.v; $("#view").innerHTML = v + (S.toast?`<div class="toast">${S.toast}</div>`:""); if (V3) V3.mount(); TT.mount(); if (S.v==="scan") scMount(); if (S.v==="result") scMount3d(); topBtn(); persist(); }
 /* Nach-oben-Knopf: erscheint, sobald man eine Bildschirmhöhe nach unten gescrollt hat */
 function topBtn(){
   const m = document.querySelector("#view main"); if (!m || ["scan","checkout"].includes(S.v)) return;
